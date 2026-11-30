@@ -1,0 +1,59 @@
+{
+  "agents": [
+    {
+      "id": "changelog-writer",
+      "name": "Changelog writer",
+      "kind": "routine",
+      "trigger_id": "trig_EXAMPLE_CHANGELOG",
+      "grace_minutes": 45,
+      "noop_normal": true,
+      "noop_streak": 3,
+      "outcome_since": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "lead-scraper-east",
+      "name": "Lead scraper (east)",
+      "kind": "routine",
+      "trigger_id": "trig_EXAMPLE_SCRAPER_EAST",
+      "grace_minutes": 45,
+      "noop_normal": false,
+      "noop_streak": 2,
+      "outcome_since": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "scraper-doctor",
+      "name": "Scraper doctor",
+      "kind": "routine",
+      "trigger_id": "trig_EXAMPLE_SCRAPER_DOCTOR",
+      "grace_minutes": 45,
+      "noop_normal": false,
+      "noop_streak": 3,
+      "quotes_reports": true,
+      "outcome_since": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "weekly-signal-pipeline",
+      "name": "Weekly signal pipeline",
+      "kind": "routine",
+      "trigger_id": "trig_EXAMPLE_WEEKLY",
+      "grace_minutes": 45,
+      "noop_normal": false,
+      "noop_streak": 1,
+      "outcome_since": "2026-01-01T00:00:00Z",
+      "output_check": {
+        "branch": "pipeline-data",
+        "dir": "data/weekly-signal",
+        "stages": [["candidates", "candidates"], ["qualified", "qualified"],
+                   ["enriched", "enriched"], ["contacts", "contacts"]],
+        "output": "rows_written",
+        "unit": "leads"
+      }
+    },
+    {
+      "id": "browser-worker",
+      "name": "Browser worker (local)",
+      "kind": "launchd",
+      "trigger_id": null
+    }
+  ]
+}
