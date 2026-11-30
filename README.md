@@ -1,5 +1,7 @@
 # Running a fleet of AI agents in production: a case study
 
+[![tests](https://github.com/eastonlovell6-web/ai-agent-fleet-case-study/actions/workflows/tests.yml/badge.svg)](https://github.com/eastonlovell6-web/ai-agent-fleet-case-study/actions/workflows/tests.yml)
+
 I built and operate a fleet of scheduled AI agents that do real work for a small B2B startup's
 sales and marketing team: finding prospects, keeping outreach flowing, turning customer calls
 into testimonials and product feedback, and writing release notes. This repo is a cleaned-up,
@@ -78,6 +80,40 @@ fail-closed PreToolUse hook is the *only* source of tool approvals: it allows fo
 API actions, writes to one folder, and three exact commands, and blocks everything else. A
 preflight runs the exact hook command against synthetic attacks before every session and
 refuses to start if the hook would let one through. The Slack token is read only by Python.
+
+## What it posts
+
+Real output from a dry run of `fleet_doctor.py` on made-up data. Three things went wrong
+overnight: a scraper never fired, the doctor's own reviewer hit the Claude usage limit, and a
+weekly pipeline "succeeded" while producing nothing.
+
+```text
+🔴 Needs you: Lead scraper (east)
+expected run at 2026-12-03T00:00:00+00:00
+What to do: Open the routine on claude.ai and check it is enabled and its last run.
+
+🔴 Needs you: Scraper doctor
+Claude usage limit hit (resets 9:00am (UTC)): the run did nothing or was cut off (session cse_01EXAMPLEdoctor)
+Run: https://claude.ai/code/session_01EXAMPLEdoctor
+What to do: Claude's usage limit stopped the run, not the routine: re-run it after the reset if this run mattered, and avoid overlapping heavy sessions on the same account.
+
+🔴 Needs you: Weekly signal pipeline
+Run Wed 2026-12-02 14:40Z produced 0 leads for 2026-W48.
+Why: 6 qualified, but 0 enriched.
+Funnel: 41 candidates → 6 qualified → 0 enriched → 0 contacts → 0 leads.
+Provider problems: enrichment-api (errors 6, exhausted 1 of 6 calls)
+Anomaly: enrichment returned "Error" for every row
+What to do: Read the reason above. An empty input is a quiet period; a failed fetch, provider errors or missing tools need fixing before the next run.
+
+✅ Fleet check: 5 agents, 3 need you
+```
+
+The next morning, after the scraper ran and the reviewer was re-run, the heartbeat is one line.
+The pipeline alert stays open until that week's data is fixed, and nobody is pinged again:
+
+```text
+✅ Fleet check: 5 agents, 0 need you (1 open: Weekly signal pipeline) · cleared: Lead scraper (east), Scraper doctor
+```
 
 ## Things I'd point a reviewer at
 
